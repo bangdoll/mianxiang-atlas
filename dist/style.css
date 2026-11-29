@@ -45,3 +45,21 @@
 }
 
 @media print{body:not([data-view="report"]) #reportArea{display:none!important}}
+
+.questionpanel{border:1px solid var(--line);border-radius:9px;background:var(--card);padding:19px 22px;margin-bottom:20px}
+.questionpanel h2{font:700 22px/1.4 var(--serif)}
+#questionHint,#weekBridge{color:var(--muted);font-size:14px}
+#lifeQuestion{display:block;width:min(100%,740px);margin:9px 0;padding:9px 12px;border:1px solid #9fac9d;border-radius:5px;font:inherit;color:var(--ink);background:white}
+#lifeQuestion:focus-visible{outline:2px solid #997443;outline-offset:2px}
+.questionexamples,.weekheader{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.questionexamples button{font-size:14px;min-height:32px;padding:3px 10px;background:var(--wash)}
+.questionpanel .actions{padding:14px 0 0}
+.weeklycard{margin:16px 0;padding:17px 20px;border:1px solid #bac9b9;border-left:4px solid var(--deep);background:#f4f6ed;border-radius:5px;overflow-wrap:anywhere}
+.weekheader{justify-content:space-between}
+.weekheader h2{font:700 16px/1.4 var(--sans);margin:0}
+#askedQuestion{font-size:15px;margin:11px 0 3px;color:#4f5d50}
+#weekTitle{font:700 clamp(21px,3vw,27px)/1.45 var(--serif);margin:7px 0}
+#weekStep{font-size:17px;margin:8px 0}
+.weekreview{font-size:15px}.weekreview strong{color:var(--deep)}
+@media(max-width:650px){.questionpanel,.weeklycard{padding:15px}.questionpanel h2{font-size:20px}.questionexamples{gap:5px}}
+@media print{.weeklycard{padding:2mm 3mm;margin:2mm 0;break-inside:avoid}.weekheader h2,.weeklycard .weekreview{font-size:10pt}.weeklycard #editQuestion{display:none}.weeklycard #askedQuestion,.weeklycard #weekBridge{font-size:9pt;margin:1mm 0}.weeklycard #weekTitle{font-size:14pt;margin:1mm 0}.weeklycard #weekStep{font-size:10pt;margin:1mm 0}}

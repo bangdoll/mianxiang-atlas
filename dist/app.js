@@ -38,8 +38,9 @@ function paintAnalysis(){
   $('studioArea').setAttribute('aria-busy',String(inProgress()));
 }
 function changePhase(phase,details={}){Object.assign(analysis,details,{phase});paintAnalysis()}
+let editingReport=false;
 let photoEpoch=0, cameraEpoch=0, stream=null, shot=null;
-const messages={studio:['面相教材實作','部位觀察工作台','選一張單人正面照，網站會自動定位印堂、眉眼與鼻部，並產生教材對照報告。'],teacher:['教學備課','教師核對工作台','逐一核對示範人像上的點位與出處，將修正與核對結果保存在這台裝置。'],report:['面相觀察室','照片觀察報告','從眉毛、眼睛和鼻子，讀懂傳統面相教材在看什麼。']};
+const messages={studio:['面相教材實作','部位觀察工作台','帶著一個生活問題，選張正面照或直接拍照，看看教材怎麼說、這週可以做什麼。'],teacher:['教學備課','教師核對工作台','逐一核對示範人像上的點位與出處，將修正與核對結果保存在這台裝置。'],report:['面相觀察室','照片觀察報告','先看這週的行動，再對照照片與教材。']};
 function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined) el.textContent=text;if(cls)el.className=cls;return el}
 function action(label,fn,cls){const btn=node('button',label,cls);btn.type='button';btn.onclick=fn;return btn}
 function status(t=''){$('notice').textContent=t}
@@ -90,6 +91,8 @@ function render(){
   $('plateCaption').textContent=photo?(analysis.automatic?(analysis.changed?'自動定位・已校正':'本次照片・自動定位'):'本次照片'):'AI 生成示範人像';
   $('lessonHeader').textContent=teacher?'點位核對':'教材對照';
   $('lessonStatus').textContent=teacher?(keys.filter(k=>calibration.reviews[k]).length+'／3 組已核對'):'部位圖解';
+  $('questionPanel').hidden=teacher;
+  $('updateQuestion').hidden=teacher||inProgress()||(!photo&&!editingReport)||analysis.phase==='failed';
   $('photoControls').hidden=teacher;$('teacherPlate').hidden=!teacher;$('demoBtn').hidden=!photo;
   document.querySelectorAll('[data-group]').forEach(b=>{const sel=b.dataset.group===session.group;b.classList.toggle('selected',sel);b.setAttribute('aria-pressed',String(sel))});
   const body=$('lessonBody');body.replaceChildren(node('h3',group.title),node('p',group.desc));
@@ -265,10 +268,115 @@ function reportPicture(source, states) {
   figure.append(drawing);
 }
 
+// Weekly exercises are selected from the visitor's words, independently of facial measurements.
+const weeklyExercises = [
+  {
+    match:/面試|應徵|求職|找工作/,
+    group:'glabella', title:'替下一次面試準備一個說得清楚的例子',
+    step:'從職缺說明選一項工作，找出自己做過的相似經驗。用一分鐘說完「當時遇到什麼、我做了什麼、結果如何」，錄一遍給自己聽。',
+    follow:'回頭聽錄音時，能不能聽出哪一件事是你親手完成的？'
+  },
+  {
+    match:/加薪|調薪|升遷|升職/,
+    group:'glabella', title:'把想爭取的事，整理成一次具體的對話',
+    step:'寫下一項你最近承擔的責任，附上一個看得見的成果。約主管談十分鐘，問：「如果要走到下一步，你還希望看到我做到什麼？」',
+    follow:'談完後，你能不能說出對方看重的一項條件，以及下次確認的時間？'
+  },
+  {
+    match:/轉職|換工作|換跑道|職涯|職業方向|離職/,
+    group:'glabella', title:'先問一位正在做那份工作的人',
+    step:'找一位在你感興趣的領域工作的人，約十五分鐘。問他：「你上週花最多時間做的是什麼？進來前，有哪件事是你沒想到的？」',
+    follow:'對照你原本的想像，寫下一項更吸引你的地方，和一項還想確認的代價。'
+  },
+  {
+    match:/冷戰|誤會|吵架|爭執|衝突|講開|和好|道歉/,
+    group:'brow', title:'先確認兩個人記得的是不是同一件事',
+    step:'挑最近一次讓你介意的對話，找一個方便的時間問：「那天我把你的意思聽成……，你當時想表達的是什麼？」先聽完，再說自己的想法。',
+    follow:'談完後，記下一件你原先猜錯的事，或一件你們都同意的事。'
+  },
+  {
+    match:/預算|花錢|花費|支出|消費|購物|存錢|儲蓄|月光|收支|理財|錢|財運|財務/,
+    group:'nose', title:'找出一筆你下週想留、想減或想停的花費',
+    step:'打開最近七天的付款紀錄，挑一筆付得值得的，再挑一筆現在會猶豫的。只替第二筆決定一個下次會用的小規則，例如結帳前先等一天。',
+    follow:'下次遇到類似花費時，你有沒有用上這條規則？它有幫你把錢留給更在意的事嗎？'
+  },
+  {
+    match:/界線|拒絕|不好意思|不敢說不|怕得罪/,
+    group:'brow', title:'替下一次請託準備一句說得出口的回覆',
+    step:'想一件最近答應得太快的事，寫下你能做到的範圍。下次接到類似請託，可試說：「這一段我可以幫忙，另一段需要你另外安排。」',
+    follow:'對方是否知道你答應了哪一段？你能不能在說好的時間內做到？'
+  },
+  {
+    match:/拖延|習慣|堅持|運動|讀書|早起|動力/,
+    group:'glabella', title:'把想養成的習慣縮成明天做得了的第一步',
+    step:'選一件每天本來就會做的事當提醒，在它後面接一個兩分鐘就能開始的動作。例如早餐後把書打開，先讀一段。',
+    follow:'這週記下哪一天最容易開始。那一天的時間、地點或提醒，有什麼值得沿用？'
+  },
+  {
+    match:/伴侶|夫妻|家人|爸媽|父母|親子|家裡|孩子|朋友|友情|感情|關係|另一半|人際|相處|聯絡/,
+    group:'brow', title:'給一段你在意的關係，留十分鐘好好聽',
+    step:'找那位你想到的人，挑雙方方便的時間，問：「最近有哪件事，你希望我多了解一點？」聽完先用自己的話確認一次，再問對方想不想聽建議。',
+    follow:'過幾天再關心一次。你記住了哪個原先不知道、對方卻很在意的細節？'
+  },
+  {
+    match:/期限|交期|延誤|延期|進度|趕工|來不及/,
+    group:'brow', title:'把最容易延誤的交接提早確認',
+    step:'挑一件等別人回覆才能往下做的工作，發一則簡短訊息，寫清楚需要哪個資料、希望哪一天拿到，並請對方回覆可行的時間。',
+    follow:'到了約定那天，你拿到的是可以直接使用的資料嗎？下次要提早說明哪個細節？'
+  },
+  {
+    match:/合作|分工|工作|同事|客戶|夥伴|主管|開會|團隊|專案|溝通|事業/,
+    group:'brow', title:'用一次對話，把彼此的分工講清楚',
+    step:'下次討論工作時，問對方：「哪一段你想負責？哪一段需要我提早配合？」會後用三行確認你負責什麼、對方負責什麼、哪天再對一次進度。',
+    follow:'下次碰面時，有哪件事因為先講清楚，少了一次來回確認？'
+  },
+  {
+    match:/方向|選擇|決定|優先|目標|計畫|時間|忙不過來|迷惘|迷茫|取捨/,
+    group:'glabella', title:'替最拿不定主意的選項做一次小測試',
+    step:'寫下目前考慮的兩個選項，圈出最會影響決定、但你還不知道的一件事。這週找一個可以問的人，或做一次半小時內能完成的小測試。',
+    follow:'測完以後，哪一個原本只是猜測的地方有了答案？這會改變你的選擇嗎？'
+  }
+];
+const openExercise = {
+  title:'替你寫下的問題找一個可以確認的線索',
+  step:'挑出這件事裡你最想知道的一點，把它寫成一句具體的問句。這週找一位了解情況的人問一次，或記下一次實際發生的情形。',
+  follow:'回來看看，你現在知道了哪一件原本只能猜的事？'
+};
+const photoExercise = {
+  title:'對著照片，認出一個以後看得懂的面相詞',
+  step:'從下方挑一個看得清楚的部位，用手指出它的位置，再用自己的話解釋它在相書裡叫什麼。',
+  follow:'下次看到「印堂」或「鼻翼」時，你能直接在照片上指出來嗎？'
+};
+
+function renderWeeklyAction(findings) {
+  const question = $('lifeQuestion').value.trim();
+  const exercise = question ? weeklyExercises.find(item=>item.match.test(question)) || openExercise : photoExercise;
+  $('askedQuestion').hidden = !question;
+  $('askedQuestion').textContent = question ? '你想弄清楚的事　'+question : '';
+  $('weekTitle').textContent = exercise.title;
+  $('weekStep').textContent = exercise.step;
+  $('weekReview').textContent = exercise.follow;
+  const finding = findings[exercise.group];
+  const bridges = {
+    brow:'教材用眉毛所在的「兄弟宮」談人與人之間的往來。',
+    nose:'教材把鼻尖和鼻翼稱為「財帛宮」，用這個部位談錢財。',
+    glabella:'教材把兩眉之間的印堂稱為「命宮」，借它談生活中的順逆。'
+  };
+  const bridge = finding && !finding.issue ? (finding.verdict || '')+bridges[exercise.group] : '';
+  $('weekBridge').textContent = question ? (bridge ? bridge+' ' : '') + (exercise===openExercise?'這個問題可從下列通用練習開始。':'下面的練習是依你寫的問題挑選的。') : '這次先練習看照片。你也可以補一個生活問題，換成本週的行動建議。';
+  if (!question && keys.every(key=>findings[key].issue)) {
+    $('weekTitle').textContent='先拍到能看清楚眉眼和鼻翼的照片';
+    $('weekStep').textContent='找有柔和正面光的位置，讓雙眼平視鏡頭，把眉毛和鼻子完整拍進去，再選一次照片。';
+    $('weekReview').textContent='打開新報告，看看哪些部位已經能和照片對照。';
+  }
+  $('editQuestion').textContent = question ? '換個問題' : '加入我的問題';
+}
+
 function renderReport(){
   const demo = !session.photo, source = demo ? calibration.points : session.points;
   const states = Object.fromEntries(keys.map(k=>[k,groupState(k,source,!demo&&session.skips.has(k))]));
   const findings = describePhoto(source,states,demo ? null : analysis.measurements);
+  renderWeeklyAction(findings);
   const photoLabel = analysis.example ? '示範照片' : '我的照片';
   $('reportOrigin').textContent = demo ? '教學範例・示範人像' : photoLabel+'・'+(analysis.automatic ? (analysis.changed?'已手動校正':'自動分析') : '手動標記');
   const summaries = ['brow','glabella','nose'].map(k=>findings[k].verdict).filter(Boolean);
@@ -306,7 +414,7 @@ $('detailToggle').onclick = () => {
   $('detailToggle').setAttribute('aria-expanded',String(expanded));
 };
 function clearPhoto(){
-  photoEpoch++;if(session.photo)URL.revokeObjectURL(session.photo.url);
+  editingReport=false;photoEpoch++;if(session.photo)URL.revokeObjectURL(session.photo.url);
   session.photo=null;session.points={};session.skips.clear();session.chosen=null;analysis={phase:'idle'};
   $('reportFigure').replaceChildren();$('reportRows').replaceChildren();$('measurementNotes').replaceChildren();$('reportSummary').textContent='';
 }
@@ -345,6 +453,22 @@ async function usePhoto(blob,example=false){
     active=false;clearTimeout(timer);if(!owned)URL.revokeObjectURL(url);
   }
 }
+document.querySelectorAll('[data-question]').forEach(button=>{
+  button.onclick=()=>{
+    $('lifeQuestion').value=button.dataset.question;
+    $('lifeQuestion').focus({preventScroll:true});
+  };
+});
+$('editQuestion').onclick=()=>{
+  editingReport=true;
+  setView('studio');
+  $('lifeQuestion').focus();
+  $('questionPanel').scrollIntoView({block:'center'});
+};
+$('updateQuestion').onclick=()=>{
+  setView('report');
+  $('title').scrollIntoView({block:'start'});
+};
 $('retryAnalysis').onclick=()=>{if(session.photo)usePhoto(session.photo.blob,analysis.example)};
 $('tryDemo').onclick=async()=>{
   const epoch=photoEpoch;
@@ -379,10 +503,10 @@ $('shutter').onclick=()=>{
 $('useShot').onclick=async()=>{if(!shot)return;const b=shot.blob;closeCamera();await usePhoto(b)};
 $('cancelCamera').onclick=closeCamera;$('cameraDialog').addEventListener('cancel',e=>{e.preventDefault();closeCamera()});$('retake').onclick=startCamera;$('cameraBtn').onclick=startCamera;
 $('pick').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)usePhoto(f)};
-$('demoBtn').onclick=()=>{clearPhoto();setView('studio')};
+$('demoBtn').onclick=()=>{$('lifeQuestion').value='';clearPhoto();setView('studio')};
 $('toggle').onclick=()=>{session.markers=!session.markers;if(!session.markers)session.chosen=null;render()};
 $('print').onclick=()=>window.print();$('toReport').onclick=()=>setView('report');
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>chooseGroup(b.dataset.group));
 document.querySelector('.brand').onclick=e=>{e.preventDefault();setView('studio')};window.addEventListener('hashchange',()=>setView(location.hash.slice(1)||'studio'));
-window.addEventListener('pagehide',()=>{closeCamera();clearPhoto();render()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCamera()});
+window.addEventListener('pagehide',()=>{$('lifeQuestion').value='';closeCamera();clearPhoto();render()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCamera()});
 setView(messages[location.hash.slice(1)]?location.hash.slice(1):'studio');

@@ -1,0 +1,4 @@
+.DS_Store
+.openai/
+.vercel/
+node_modules/

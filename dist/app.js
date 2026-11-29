@@ -39,7 +39,7 @@ function paintAnalysis(){
 }
 function changePhase(phase,details={}){Object.assign(analysis,details,{phase});paintAnalysis()}
 let photoEpoch=0, cameraEpoch=0, stream=null, shot=null;
-const messages={studio:['面相教材實作','部位觀察工作台','選一張單人正面照，網站會自動定位印堂、眉眼與鼻部，並產生教材對照報告。'],teacher:['教學備課','教師核對工作台','逐一核對示範人像上的點位與出處，將修正與核對結果保存在這台裝置。'],report:['本次練習','觀察報告','依照本次標記整理可觀察的部位與教材出處。']};
+const messages={studio:['面相教材實作','部位觀察工作台','選一張單人正面照，網站會自動定位印堂、眉眼與鼻部，並產生教材對照報告。'],teacher:['教學備課','教師核對工作台','逐一核對示範人像上的點位與出處，將修正與核對結果保存在這台裝置。'],report:['面相觀察室','照片觀察報告','從眉毛、眼睛和鼻子，讀懂傳統面相教材在看什麼。']};
 function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined) el.textContent=text;if(cls)el.className=cls;return el}
 function action(label,fn,cls){const btn=node('button',label,cls);btn.type='button';btn.onclick=fn;return btn}
 function status(t=''){$('notice').textContent=t}
@@ -70,8 +70,8 @@ function groupState(key,source=points(),skip=showPhoto()&&session.skips.has(key)
     const [b1,b2,e1,e2]=defs.map(([id])=>source[id]);const bw=b1[0]-b2[0],ew=e1[0]-e2[0];
     if (bw<=0||ew<=0||Math.abs(b1[0]-e1[0])>Math.max(bw,ew)*1.5||Math.abs(b2[0]-e2[0])>Math.max(bw,ew)*1.5||(b1[1]+b2[1])>=(e1[1]+e2[1]))return {kind:'check',message:'請核對點位順序，並確認眉毛與眼睛在畫面左側、屬於同一組。'};
     const diff=(bw-ew)/ew;
-    const meaning=Math.abs(diff)<=.05?'眉、眼的水平跨度接近。':diff>0?'眉的水平跨度較長，可對照教材的「長眉」。':'眉的水平跨度較短，可對照教材的「短眉」。';
-    return {kind:'ready',message:meaning+' 按這組點位，眉長約為眼長的 '+(bw/ew).toFixed(2)+' 倍。'};
+    const meaning=Math.abs(diff)<=.050000001?'眉、眼的水平跨度接近。':diff>0?'眉的水平跨度較長，可對照教材的「長眉」。':'眉的水平跨度較短，可對照教材的「短眉」。';
+    return {kind:'ready',ratio:bw/ew,message:meaning+' 按這組點位，眉長約為眼長的 '+(bw/ew).toFixed(2)+' 倍。'};
   }
   if(key==='nose'){
     if(!(source.wingL[0]<source.tip[0]&&source.tip[0]<source.wingR[0]))return {kind:'check',message:'鼻準應位於畫面左、右鼻翼之間，請再確認三個點位。'};
@@ -175,65 +175,140 @@ $('surface').addEventListener('keydown',e=>{
   const d=e.shiftKey?.02:.003;
   const v=cursor.pos;const change={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[e.key];v[0]=Math.min(1,Math.max(0,v[0]+change[0]));v[1]=Math.min(1,Math.max(0,v[1]+change[1]));draw();$('marks').append(shape('circle',{cx:v[0]*w,cy:v[1]*h,r:Math.max(w/600,h/450)*9,fill:'none',stroke:'#125382','stroke-width':Math.max(w/600,h/450)*2}));
 });
-const textbook = {
-  glabella:'教材將兩眉之間稱為印堂，在十二宮中名為命宮。相書在此討論傳統所說的「際遇」，觀察練習先從兩眉間的範圍與寬窄開始。',
-  brow:'教材列出「過目」這項觀察，並以眉與同側眼睛的長短對照長眉、短眉；第 29 頁另以兄弟宮討論眉部的傳統象徵。',
-  nose:'教材將鼻準與兩側鼻翼合在「財帛宮」中討論，以鼻翼比喻財庫。這是相書對部位的文化解釋，照片可核對的是位置與寬度。'
+const reportGuide = {
+  glabella: {
+    label:'眉間', title:'兩個眉頭隔多遠？', anchor:'center',
+    look:'找到兩條眉毛靠近鼻子的那一端。把中間的空隙和照片左邊那隻眼睛的寬度比一比。',
+    book:'兩眉之間叫「印堂」。傳統相書也叫它「命宮」，借這個位置談一個人生活中的順逆。'
+  },
+  brow: {
+    label:'眉眼', title:'眉毛和眼睛，哪一個比較長？', anchor:'browOut',
+    look:'看照片左邊。先從眉頭看到眉尾，再從內眼角看到外眼角，比較這兩段距離。',
+    book:'傳統相書把眉毛所在的位置叫「兄弟宮」，借它談手足與朋友的關係。'
+  },
+  nose: {
+    label:'鼻翼', title:'鼻子兩側有多寬？', anchor:'wingR',
+    look:'鼻孔外側鼓起的地方就是鼻翼。比較左右鼻翼之間的寬度，和兩個靠近鼻梁的眼角之間的距離。',
+    book:'教材把鼻尖叫「鼻準」，把鼻尖和兩側鼻翼合稱「財帛宮」。古人把鼻翼比作存錢的倉庫，所以相書會在這裡談錢財。'
+  }
 };
-function reportPicture(source) {
-  const figure=$('reportFigure');figure.replaceChildren();figure.hidden=!session.photo;
-  if(!session.photo)return;
-  const {w,h,url}=session.photo;
-  const drawing=shape('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'本次照片與已定位部位'});
-  drawing.append(shape('image',{href:url,width:w,height:h}));
-  const unit=Math.max(w/500,h/380);
-  for(const key of keys){
-    if(session.skips.has(key))continue;
-    for(const [id] of groups[key].pts){
-      const point=source[id];if(!validPoint(point))continue;
-      drawing.append(shape('circle',{cx:point[0]*w,cy:point[1]*h,r:4*unit,fill:'#a44232',stroke:'white','stroke-width':1.4*unit}));
+
+function compareWidth(ratio, subject, reference) {
+  const difference = ratio - 1;
+  if (Math.abs(difference) <= .100000001) return subject+'和'+reference+'差不多寬。';
+  const degree = Math.abs(difference) <= .250000001 ? '稍' : '';
+  return subject+'比'+reference+degree+(difference > 0 ? '寬' : '窄')+'。';
+}
+
+function describePhoto(source, states, measurements) {
+  const result = {};
+  for (const key of keys) {
+    const state = states[key];
+    if (state.kind !== 'ready') {
+      const reason = {skip:'這一區看不清楚，這次先略過。',pending:'這一區還沒標完整，暫時無法比較。',check:'照片上的記號可能放錯了位置，暫時無法比較。'};
+      result[key] = {issue:reason[state.kind]};
+    } else {
+      result[key] = {};
     }
   }
-  figure.append(drawing,node('small','本次照片與觀察點位'));
-}
-function additionalObservation(key,source) {
-  const m=analysis.measurements;
-  if(!m||session.skips.has(key))return '';
-  const eyeWidth=source.eyeIn?.[0]-source.eyeOut?.[0];
-  if(key==='glabella' && eyeWidth>0 && source.browIn && !session.skips.has('brow')){
-    const ratio=(m.oppositeBrow[0]-source.browIn[0])/eyeWidth;
-    if(ratio>0)return '兩眉頭間距約為畫面左眼寬的 '+ratio.toFixed(2)+' 倍。';
+  if (states.brow.kind !== 'ready') return result;
+
+  const ratio = states.brow.ratio;
+  const close = Math.abs(ratio - 1) <= .050000001;
+  const brow = result.brow;
+  brow.verdict = close ? '照片左邊的眉毛和下面那隻眼睛差不多長。' :
+    '照片左邊的眉毛比下面那隻眼睛'+(ratio > 1 ? '長。' : '短。');
+  brow.term = close ? '這張照片的兩段長度很接近。教材把比眼睛長的眉毛叫「長眉」，比眼睛短的叫「短眉」。' :
+    '教材把這種眉毛比同側眼睛'+(ratio > 1 ? '長的情況叫「長眉」。' : '短的情況叫「短眉」。');
+  brow.number = '照片左側的眉長約為同側眼睛寬度的 '+ratio.toFixed(2)+' 倍。';
+  if (!measurements) return result;
+
+  const eyeWidth = source.eyeIn[0] - source.eyeOut[0];
+  const browGap = measurements.oppositeBrow[0] - source.browIn[0];
+  if (states.glabella.kind === 'ready' && browGap > 0) {
+    const width = browGap / eyeWidth;
+    result.glabella.verdict = compareWidth(width,'兩眉之間的空隙','一隻眼睛');
+    result.glabella.number = '兩眉頭之間的距離約為照片左側眼睛寬度的 '+width.toFixed(2)+' 倍。';
   }
-  if(key==='nose' && source.eyeIn && source.wingL && source.wingR && !session.skips.has('brow')){
-    const gap=m.oppositeEye[0]-source.eyeIn[0];
-    if(gap>0)return '鼻翼寬約為兩眼內眼角間距的 '+((source.wingR[0]-source.wingL[0])/gap).toFixed(2)+' 倍。';
+  const eyeGap = measurements.oppositeEye[0] - source.eyeIn[0];
+  if (states.nose.kind === 'ready' && eyeGap > 0) {
+    const width = (source.wingR[0] - source.wingL[0]) / eyeGap;
+    result.nose.verdict = compareWidth(width,'鼻子兩側最寬的地方','兩眼之間的空隙');
+    result.nose.number = '兩側鼻翼之間的寬度約為兩眼內眼角間距的 '+width.toFixed(2)+' 倍。';
   }
-  return '';
+  return result;
 }
+
+function reportPicture(source, states) {
+  const figure = $('reportFigure');
+  figure.replaceChildren();
+  const photo = session.photo || {w:600,h:450,url:'portrait.webp'};
+  const {w,h,url} = photo;
+  const drawing = shape('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'照片上可確認的部位，包括眉間、眉眼和鼻翼。'});
+  drawing.append(shape('image',{href:url,width:w,height:h}));
+  const unit = Math.min(w/350,h/270);
+  const labels = {glabella:[.72,.22],brow:[.24,.33],nose:[.77,.63]};
+  for (const key of keys) {
+    if (states[key].kind !== 'ready') continue;
+    const guide = reportGuide[key];
+    const [px,py] = source[guide.anchor];
+    const x = labels[key][0]*w, y = labels[key][1]*h;
+    drawing.append(shape('line',{x1:px*w,y1:py*h,x2:x,y2:y,stroke:'#743c2d','stroke-width':1.4*unit}));
+    for (const [id] of groups[key].pts) {
+      drawing.append(shape('circle',{cx:source[id][0]*w,cy:source[id][1]*h,r:2.8*unit,fill:'#843f2e',stroke:'white','stroke-width':unit}));
+    }
+    drawing.append(shape('rect',{x:x-21*unit,y:y-10*unit,width:42*unit,height:20*unit,rx:4*unit,fill:'#fffaf0',stroke:'#875440','stroke-width':unit}));
+    const text = shape('text',{x,y:y+4.5*unit,'text-anchor':'middle','font-size':13*unit,fill:'#613426','font-family':'sans-serif'});
+    text.textContent = guide.label;
+    drawing.append(text);
+  }
+  figure.append(drawing);
+}
+
 function renderReport(){
-  const demo=!session.photo,source=demo?calibration.points:session.points;
-  const states=Object.fromEntries(keys.map(k=>[k,groupState(k,source,!demo&&session.skips.has(k))]));
-  const ready=keys.filter(k=>states[k].kind==='ready'),pending=keys.filter(k=>states[k].kind!=='ready');
-  const photoLabel=analysis.example?'示範照片實測':'我的照片';
-  $('reportOrigin').textContent=demo?'教學範例・預設標記':photoLabel+'・'+(analysis.automatic?(analysis.changed?'自動定位後校正':'自動分析'):'手動標記');
-  let summary=ready.length?'本次已完成'+ready.map(k=>groups[k].name).join('、')+'的定位。':'本次尚無可判讀的完整部位。';
-  if(ready.includes('brow'))summary+=states.brow.message;
-  if(pending.length)summary+=' '+pending.map(k=>groups[k].name).join('、')+'尚無完整且可用的點位。';
-  if(demo)summary+=' 這是預設標記的教學範例。選照片後會重新偵測並產生個別報告。';
-  $('reportSummary').textContent=summary;reportPicture(source);
-  const rows=$('reportRows');rows.replaceChildren();
-  for(const k of keys){
-    const row=node('section',undefined,'reportrow');
-    row.append(node('h3',groups[k].title),node('b','照片觀察','rowlabel'),node('p',states[k].message+(states[k].kind==='ready'?additionalObservation(k,source):'')),
-      node('b','教材怎麼看','rowlabel'),node('p',textbook[k]),node('small',groups[k].source+(k==='brow'?'・《面相（一）》第 29 頁':'')));
+  const demo = !session.photo, source = demo ? calibration.points : session.points;
+  const states = Object.fromEntries(keys.map(k=>[k,groupState(k,source,!demo&&session.skips.has(k))]));
+  const findings = describePhoto(source,states,demo ? null : analysis.measurements);
+  const photoLabel = analysis.example ? '示範照片' : '我的照片';
+  $('reportOrigin').textContent = demo ? '教學範例・示範人像' : photoLabel+'・'+(analysis.automatic ? (analysis.changed?'已手動校正':'自動分析') : '手動標記');
+  const summaries = ['brow','glabella','nose'].map(k=>findings[k].verdict).filter(Boolean);
+  const locations = keys.filter(k=>!findings[k].verdict&&!findings[k].issue).map(k=>reportGuide[k].label);
+  if (locations.length) summaries.push('圖中標出了'+locations.join('和')+'的位置，這次只看位置。');
+  const unclear = keys.filter(k=>findings[k].issue).map(k=>reportGuide[k].label);
+  if (unclear.length && summaries.length) summaries.push(unclear.join('、')+'這次無法比較。');
+  $('reportSummary').textContent = summaries.join('') || '這張照片還看不清楚眉間、眉眼和鼻翼。請換一張五官清楚、正對鏡頭的照片，或回到工作台補上記號。';
+  reportPicture(source,states);
+
+  const rows = $('reportRows');
+  const notes = $('measurementNotes');
+  rows.replaceChildren();
+  notes.replaceChildren();
+  for (const key of keys) {
+    const guide = reportGuide[key], finding = findings[key];
+    const row = node('section',undefined,'reportrow');
+    row.append(node('h3',guide.title),node('p',finding.issue||guide.look));
+    if (!finding.issue) {
+      const book = node('p',undefined,'bookreading');
+      book.append(node('strong','書裡怎麼說'),document.createTextNode((finding.term||'')+guide.book));
+      row.append(book);
+    }
     rows.append(row);
+    const sourceText = groups[key].source+(key==='brow'?'・《面相（一）》第 29 頁':'');
+    const item = node('li');
+    item.append(node('strong',guide.label+'　'),document.createTextNode(finding.number||finding.issue||'本次僅標示位置。'), node('small',sourceText));
+    notes.append(item);
   }
-  rows.append(node('p','照片比例是平面估計。眉眼跨度相差 5% 以內顯示「接近」，此為教學顯示設定。遮眉、眼鏡反光或表情都可能影響點位，可回到工作台校正或略過該區。傳統宮位用於理解教材，無法據此判定個人性格、健康或財運。','tip'));
+  $('detailToggle').setAttribute('aria-expanded','false');
+  $('reportNotes').classList.remove('expanded');
 }
+$('detailToggle').onclick = () => {
+  const expanded = $('reportNotes').classList.toggle('expanded');
+  $('detailToggle').setAttribute('aria-expanded',String(expanded));
+};
 function clearPhoto(){
   photoEpoch++;if(session.photo)URL.revokeObjectURL(session.photo.url);
   session.photo=null;session.points={};session.skips.clear();session.chosen=null;analysis={phase:'idle'};
-  $('reportFigure').replaceChildren();$('reportRows').replaceChildren();$('reportSummary').textContent='';
+  $('reportFigure').replaceChildren();$('reportRows').replaceChildren();$('measurementNotes').replaceChildren();$('reportSummary').textContent='';
 }
 async function usePhoto(blob,example=false){
   if(!blob)return false;

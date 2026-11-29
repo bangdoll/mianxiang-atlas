@@ -15,7 +15,22 @@
 <div id="lessonBody" class="lessonbody"></div><div id="workControls" class="workcontrols"></div>
 <div class="cardfoot"><button id="toReport" class="wide"><svg><use href="#i-doc"/></svg>查看觀察報告</button></div>
 </aside></div></section>
-<section id="reportArea" hidden><article class="reportpaper"><div class="reporttop"><span class="sectionline">部位觀察紀錄</span><span id="reportOrigin" class="tag"></span></div><h2>本次觀察結論</h2><div class="reportintro"><div id="reportFigure" hidden></div><p id="reportSummary" class="summary"></p></div><div id="reportRows"></div><div class="reptools"><button id="print" class="primary"><svg><use href="#i-doc"/></svg>列印／存成 PDF</button><button data-view="studio">繼續觀察</button></div></article></section>
+<section id="reportArea" hidden>
+  <article class="reportpaper">
+    <div class="reporttop"><span class="sectionline">照片觀察報告</span><span id="reportOrigin" class="tag"></span></div>
+    <div class="reportintro">
+      <div class="reportlead"><h2>這張照片看出了什麼？</h2><p id="reportSummary"></p></div>
+      <figure id="reportFigure"></figure>
+    </div>
+    <div id="reportRows"></div>
+    <p class="readingnote">照片能比較五官的長短和寬窄。「命宮」和「財帛宮」是傳統相書的說法。單靠長相，無法知道一個人的命運、人際關係或財務狀況。</p>
+    <section id="reportNotes" class="reportnotes">
+      <h3><button id="detailToggle" type="button" aria-controls="reportDetails" aria-expanded="false">查看量測數字與教材出處</button><span class="printlabel">量測數字與教材出處</span></h3>
+      <div id="reportDetails" class="technical-body"><ul id="measurementNotes"></ul><p>數字依照片估算，角度、表情和遮住眉毛的頭髮都會影響結果。眉長和眼寬相差 5% 以內，這裡寫成「差不多長」。寬度相差 10% 以內，寫成「差不多寬」。這是網站為了方便閱讀採用的範圍。</p></div>
+    </section>
+    <div class="reptools"><button id="print" class="primary"><svg><use href="#i-doc"/></svg>列印／存成 PDF</button><button data-view="studio">繼續觀察</button></div>
+  </article>
+</section>
 <p id="notice" role="status" aria-live="polite"></p></main>
 <footer><span>面相觀察室</span><span>教材依據・黃國英《面相（一）》與《形質相學》</span></footer>
 <dialog id="cameraDialog"><h2>拍攝一張正面照</h2><p id="cameraText">平視鏡頭，讓兩眉與鼻翼清楚入鏡。</p><div class="vidbox"><video id="video" autoplay muted playsinline></video><img id="snap" alt="待確認的拍攝照片" hidden></div><div class="actions"><button id="shutter" class="primary" disabled>拍照</button><button id="retake" hidden>重拍</button><button id="useShot" class="primary" hidden>使用這張照片</button><button id="cancelCamera">關閉</button></div></dialog>

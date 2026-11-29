@@ -2,3 +2,4 @@
 .openai/
 .vercel/
 node_modules/
+dist/engine/

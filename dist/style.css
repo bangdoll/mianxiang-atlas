@@ -48,7 +48,7 @@
 
 .questionpanel{border:1px solid var(--line);border-radius:9px;background:var(--card);padding:19px 22px;margin-bottom:20px}
 .questionpanel h2{font:700 22px/1.4 var(--serif)}
-#questionHint,#weekBridge{color:var(--muted);font-size:14px}
+#questionHint{color:var(--muted);font-size:14px}
 #lifeQuestion{display:block;width:min(100%,740px);margin:9px 0;padding:9px 12px;border:1px solid #9fac9d;border-radius:5px;font:inherit;color:var(--ink);background:white}
 #lifeQuestion:focus-visible{outline:2px solid #997443;outline-offset:2px}
 .questionexamples,.weekheader{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -62,4 +62,15 @@
 #weekStep{font-size:17px;margin:8px 0}
 .weekreview{font-size:15px}.weekreview strong{color:var(--deep)}
 @media(max-width:650px){.questionpanel,.weeklycard{padding:15px}.questionpanel h2{font-size:20px}.questionexamples{gap:5px}}
-@media print{.weeklycard{padding:2mm 3mm;margin:2mm 0;break-inside:avoid}.weekheader h2,.weeklycard .weekreview{font-size:10pt}.weeklycard #editQuestion{display:none}.weeklycard #askedQuestion,.weeklycard #weekBridge{font-size:9pt;margin:1mm 0}.weeklycard #weekTitle{font-size:14pt;margin:1mm 0}.weeklycard #weekStep{font-size:10pt;margin:1mm 0}}
+@media print{.weeklycard{padding:2mm 3mm;margin:2mm 0;break-inside:avoid}.weekheader h2,.weeklycard .weekreview{font-size:10pt}.weeklycard #editQuestion{display:none}.weeklycard #askedQuestion{font-size:9pt;margin:1mm 0}.weeklycard #weekTitle{font-size:14pt;margin:1mm 0}.weeklycard #weekStep{font-size:10pt;margin:1mm 0}}
+#reportSummary{padding-inline-start:1.2em;margin:0}
+#reportSummary li+li{margin-top:.25em}
+#photoMeaning{font-size:15px;margin-top:10px;color:#42574a}
+.week-example{margin:10px 0;font-size:17px}
+.week-example strong{display:block;font-size:14px;color:var(--muted)}
+.weekreview{color:#4d6055}
+@media print{
+  .reportnotes:not(.expanded) #reportRows,.reportnotes:not(.expanded) .methodnote{display:none}
+  .week-example{margin:1mm 0}.week-example strong{font-size:9pt}
+  #photoMeaning{font-size:9pt;margin-top:2mm}
+}

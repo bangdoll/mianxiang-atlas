@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f6f0"><meta name="description" content="用正面示範人像與自己的照片對照黃國英面相教材，練習觀察印堂、眉眼與鼻部。"><title>面相觀察室｜部位觀察工作台</title><link rel="icon" href="seal.svg"><link rel="stylesheet" href="style.css"><script src="face-analysis.js" defer></script><script src="app.js" defer></script></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f6f0"><meta name="description" content="用正面示範人像與自己的照片對照黃國英面相教材，練習觀察印堂、眉眼與鼻部。"><title>面相觀察室｜看照片，聊面相</title><link rel="icon" href="seal.svg"><link rel="stylesheet" href="style.css"><script src="face-analysis.js" defer></script><script src="app.js" defer></script></head>
 <body><svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zm0 4 9 5 9-5M3 16l9 5 9-5"/></symbol><symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 17 5-5 4 3 3-4 5 6"/><circle cx="8" cy="9" r="1"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m10 6h-4m-6 10v-4M2 12h4"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="m5 15 11-11 4 4L9 19l-5 1zM14 6l4 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol></svg>
 <header><div class="mast"><a class="brand" href="#studio" aria-label="面相觀察室首頁"><span class="seal">相</span>面相觀察室</a><nav aria-label="工作區"><button data-view="studio" class="active">觀察工作台</button><button data-view="report">觀察報告</button><button data-view="teacher">教師核對</button></nav></div></header>
-<main><div class="heading"><div><div class="sectionline"><span></span><span id="overline">面相教材實作</span></div><h1 id="title">部位觀察工作台</h1><p id="subtitle">帶著一個生活問題，選張正面照或直接拍照，看看教材怎麼說、這週可以做什麼。</p></div><span class="privacy"><svg><use href="#i-lock"/></svg>照片與問題只在此裝置處理</span></div>
+<main><div class="heading"><div><div class="sectionline"><span></span><span id="overline">面相教材實作</span></div><h1 id="title">看照片，聊面相</h1><p id="subtitle">選一張只有你一個人的正面照，就能看報告。</p></div><span class="privacy"><svg><use href="#i-lock"/></svg>照片與問題只在此裝置處理</span></div>
 <div id="analysisBox" class="analysisbox" hidden><span id="activityIcon" aria-hidden="true"></span><div role="status" aria-live="polite" aria-atomic="true"><strong id="analysisTitle"></strong><p id="analysisDetail"></p></div><button id="retryAnalysis" hidden>重新分析</button></div>
 <section id="studioArea" aria-label="部位觀察">
 <section id="questionPanel" class="questionpanel" aria-labelledby="questionLabel">
-  <h2><label id="questionLabel" for="lifeQuestion">你最近最想弄清楚哪件事？</label></h2>
-  <p id="questionHint">可以寫自己的問題，或點一下例子。留白也能看照片報告。</p>
+  <h2><label id="questionLabel" for="lifeQuestion">你最近想問什麼？</label></h2>
+  <p id="questionHint">寫一句話，或點下面的例子。也可以直接選照片。</p>
   <input type="text" id="lifeQuestion" maxlength="160" autocomplete="off" aria-describedby="questionHint" placeholder="例如：下週第一次和新夥伴合作，怎麼把分工講清楚？">
   <div class="questionexamples" role="group" aria-label="用一個生活問題開始">
     <button type="button" data-question="下週第一次和新夥伴合作，怎麼把分工講清楚？">工作與合作</button>
@@ -15,10 +15,10 @@
     <button type="button" data-question="我想存錢，要怎麼找出可以調整的花費？">金錢習慣</button>
     <button type="button" data-question="眼前有兩個方向，怎麼決定先試哪一個？">生活方向</button>
   </div>
-  <div id="photoControls" class="actions"><button id="pick" class="primary"><svg><use href="#i-photo"/></svg>選照片並分析</button><button id="cameraBtn"><svg><use href="#i-camera"/></svg>開啟鏡頭</button><button id="tryDemo" class="subtle">用示範照片試跑</button><button id="updateQuestion" hidden>用這個問題看報告</button><button id="demoBtn" class="subtle" hidden>回到示範人像</button><input id="file" type="file" accept="image/*" hidden></div>
+  <div id="photoControls" class="actions"><button id="pick" class="primary"><svg><use href="#i-photo"/></svg>選照片並分析</button><button id="cameraBtn"><svg><use href="#i-camera"/></svg>開啟鏡頭</button><button id="tryDemo" class="subtle">用示範照片試試</button><button id="updateQuestion" hidden>用這個問題看報告</button><button id="demoBtn" class="subtle" hidden>回到示範人像</button><input id="file" type="file" accept="image/*" hidden></div>
 </section>
 <div class="layout"><article class="plate">
-<div class="platebar"><h2><svg><use href="#i-layers"/></svg><span id="plateTitle">標準人像・待核對</span></h2><button id="toggle" class="linebtn" aria-pressed="true">隱藏標記</button></div>
+<div class="platebar"><h2><svg><use href="#i-layers"/></svg><span id="plateTitle">示範照片</span></h2><button id="toggle" class="linebtn" aria-pressed="true">隱藏標記</button></div>
 <div class="stage"><svg id="surface" viewBox="0 0 600 450" xmlns="http://www.w3.org/2000/svg" aria-labelledby="surfaceLabel" tabindex="0"><title id="surfaceLabel">正面示範人像。請使用部位按鈕切換觀察區域。</title><image id="portrait" href="portrait.webp" x="0" y="0" width="600" height="450"/><g id="marks"></g></svg><span id="plateCaption" class="platecaption">AI 生成示範人像</span></div>
 
 <div id="teacherPlate" class="actions" hidden><svg><use href="#i-pen"/></svg>選擇右側點位，再於圖上點選正確位置。</div></article>
@@ -34,19 +34,21 @@
       <div class="weekheader"><h2 id="weekHeading">這週可以試的一件事</h2><button type="button" id="editQuestion" class="linebtn">換個問題</button></div>
       <p id="askedQuestion"></p>
       <h3 id="weekTitle"></h3>
-      <p id="weekBridge"></p>
-      <p id="weekStep"></p>
-      <p class="weekreview"><strong>做完怎麼知道有幫助？</strong> <span id="weekReview"></span></p>
+      <p class="week-example"><strong id="stepLabel"></strong> <span id="weekStep"></span></p>
+      <p class="weekreview" id="weekReview"></p>
     </section>
     <div class="reportintro">
-      <div class="reportlead"><h2>這張照片看出了什麼？</h2><p id="reportSummary"></p></div>
+      <div class="reportlead"><h2 id="photoHeading">照片裡看到什麼？</h2><ul id="reportSummary"></ul><p id="photoMeaning" hidden></p></div>
       <figure id="reportFigure"></figure>
     </div>
-    <div id="reportRows"></div>
-    <p class="readingnote">照片能比較五官的長短和寬窄。「命宮」和「財帛宮」是傳統相書的說法。單靠長相，無法知道一個人的命運、人際關係或財務狀況。</p>
+    <p class="readingnote" id="readingNote"></p>
     <section id="reportNotes" class="reportnotes">
-      <h3><button id="detailToggle" type="button" aria-controls="reportDetails" aria-expanded="false">查看量測數字與教材出處</button><span class="printlabel">量測數字與教材出處</span></h3>
-      <div id="reportDetails" class="technical-body"><ul id="measurementNotes"></ul><p>數字依照片估算，角度、表情和遮住眉毛的頭髮都會影響結果。眉長和眼寬相差 5% 以內，這裡寫成「差不多長」。寬度相差 10% 以內，寫成「差不多寬」。這是網站為了方便閱讀採用的範圍。</p></div>
+      <h3><button id="detailToggle" type="button" aria-expanded="false" aria-controls="reportDetails">看相書的說法、數字和頁碼</button><span class="printlabel">教材與頁碼</span></h3>
+      <div id="reportDetails" class="technical-body">
+        <div id="reportRows"></div>
+        <ul id="measurementNotes"></ul>
+        <p class="methodnote">這些數字是從照片估出來的。網站把眉長和眼寬相差 5% 以內算作差不多長，寬度相差 10% 以內算作差不多寬。</p>
+      </div>
     </section>
     <div class="reptools"><button id="print" class="primary"><svg><use href="#i-doc"/></svg>列印／存成 PDF</button><button data-view="studio">繼續觀察</button></div>
   </article>
